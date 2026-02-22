@@ -1,3 +1,4 @@
+@import url("https://cdn.syncfusion.com/ej2/32.2.5/material.css");
 @import "tailwindcss";
 
 :root {
@@ -12,15 +13,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Syncfusion overrides */
+.e-documenteditorcontainer,
+.e-documenteditor {
+  height: 100% !important;
+  width: 100% !important;
 }
