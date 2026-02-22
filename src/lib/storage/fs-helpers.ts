@@ -50,3 +50,7 @@ export function getTemplatesDir(): string {
 export function getDocumentsDir(): string {
   return path.join(DATA_DIR, 'documents');
 }
+
+export function getVariablesDir(): string {
+  return path.join(DATA_DIR, 'variables');
+}

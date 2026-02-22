@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { DetectedVariable } from '@/lib/template-engine/variable-detector';
-import { variableDefinitions } from '@/lib/variables/definitions';
+import { useVariables } from '@/lib/hooks/useVariables';
 
 interface Props {
   detectedVariables: DetectedVariable[];
@@ -11,6 +11,8 @@ interface Props {
 }
 
 export function VariableInputPanel({ detectedVariables, values, onChange }: Props) {
+  const { definitions } = useVariables();
+
   const updateValue = useCallback(
     (key: string, value: string) => {
       onChange({ ...values, [key]: value });
@@ -30,7 +32,7 @@ export function VariableInputPanel({ detectedVariables, values, onChange }: Prop
   const addArrayItem = useCallback(
     (arrayName: string) => {
       const arr = [...((values[arrayName] as Record<string, string>[]) || [])];
-      const def = variableDefinitions[arrayName];
+      const def = definitions[arrayName];
       if (def?.type === 'array') {
         const empty: Record<string, string> = {};
         for (const prop of Object.keys(def.properties)) {
@@ -40,7 +42,7 @@ export function VariableInputPanel({ detectedVariables, values, onChange }: Prop
         onChange({ ...values, [arrayName]: arr });
       }
     },
-    [values, onChange]
+    [values, onChange, definitions]
   );
 
   const removeArrayItem = useCallback(
@@ -68,7 +70,7 @@ export function VariableInputPanel({ detectedVariables, values, onChange }: Prop
       <div className="p-3 space-y-4">
         {detectedVariables.map((v) => {
           if (v.isArray) {
-            const def = variableDefinitions[v.name];
+            const def = definitions[v.name];
             if (def?.type !== 'array') return null;
             const arr = (values[v.name] as Record<string, string>[]) || [];
 

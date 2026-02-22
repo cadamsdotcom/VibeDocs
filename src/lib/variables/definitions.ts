@@ -2,7 +2,7 @@ export type VariableDef =
   | { type: 'string' }
   | { type: 'array'; properties: Record<string, VariableDef> };
 
-export const variableDefinitions: Record<string, VariableDef> = {
+export const DEFAULT_VARIABLE_DEFINITIONS: Record<string, VariableDef> = {
   companyName: { type: 'string' },
   clientName: { type: 'string' },
   date: { type: 'string' },

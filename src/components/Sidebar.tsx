@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const navItems = [
+  { href: '/variables', label: 'Variables' },
   { href: '/templates', label: 'Templates' },
   { href: '/generate', label: 'Generate' },
   { href: '/documents', label: 'Documents' },

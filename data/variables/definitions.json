@@ -1,0 +1,34 @@
+{
+  "companyName": {
+    "type": "string"
+  },
+  "clientName": {
+    "type": "string"
+  },
+  "date": {
+    "type": "string"
+  },
+  "projectTitle": {
+    "type": "string"
+  },
+  "items": {
+    "type": "array",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "quantity": {
+        "type": "string"
+      },
+      "price": {
+        "type": "string"
+      }
+    }
+  },
+  "myVariable": {
+    "type": "string"
+  }
+}

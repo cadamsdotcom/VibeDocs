@@ -1,12 +1,15 @@
 'use client';
 
-import { variableDefinitions, VariableDef } from '@/lib/variables/definitions';
+import { VariableDef } from '@/lib/variables/definitions';
+import { useVariables } from '@/lib/hooks/useVariables';
 
 interface Props {
   onInsert?: (variableTag: string) => void;
 }
 
 export function VariableTreePanel({ onInsert }: Props) {
+  const { definitions } = useVariables();
+
   function renderVariable(name: string, def: VariableDef, loopVar = '') {
     if (def.type === 'string') {
       const fullName = loopVar ? `${loopVar}.${name}` : name;
@@ -80,7 +83,7 @@ export function VariableTreePanel({ onInsert }: Props) {
         <p className="text-xs text-gray-400 mt-1">Click to insert</p>
       </div>
       <ul className="p-2">
-        {Object.entries(variableDefinitions).map(([name, def]) =>
+        {Object.entries(definitions).map(([name, def]) =>
           renderVariable(name, def)
         )}
       </ul>

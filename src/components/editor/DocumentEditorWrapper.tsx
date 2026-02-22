@@ -6,7 +6,8 @@ import {
   Toolbar,
   Ribbon,
 } from '@syncfusion/ej2-react-documenteditor';
-import { variableDefinitions } from '@/lib/variables/definitions';
+import { VariableDef } from '@/lib/variables/definitions';
+import { useVariables } from '@/lib/hooks/useVariables';
 import { VariableAutocomplete, AutocompleteItem } from './VariableAutocomplete';
 
 DocumentEditorContainerComponent.Inject(Toolbar, Ribbon);
@@ -37,12 +38,12 @@ interface PopupState {
   filteredItems: AutocompleteItem[];
 }
 
-function buildAutocompleteItems(activeScopes: ActiveScope[]): AutocompleteItem[] {
+function buildAutocompleteItems(activeScopes: ActiveScope[], defs: Record<string, VariableDef>): AutocompleteItem[] {
   const items: AutocompleteItem[] = [];
 
   const openArrayNames = new Set(activeScopes.map((s) => s.arrayName));
 
-  for (const [name, def] of Object.entries(variableDefinitions)) {
+  for (const [name, def] of Object.entries(defs)) {
     if (def.type === 'string') {
       items.push({ label: name, insertText: `${name} }}`, type: 'string' });
     }
@@ -60,7 +61,7 @@ function buildAutocompleteItems(activeScopes: ActiveScope[]): AutocompleteItem[]
   items.push({ label: 'today()', insertText: 'today() }}', type: 'function' });
 
   for (const scope of activeScopes) {
-    const arrayDef = variableDefinitions[scope.arrayName];
+    const arrayDef = defs[scope.arrayName];
     if (arrayDef?.type === 'array') {
       for (const propName of Object.keys(arrayDef.properties)) {
         items.push({
@@ -168,6 +169,10 @@ const DocumentEditorWrapper = forwardRef<DocumentEditorHandle, Props>(
     const popupRef = useRef<PopupState | null>(null);
     popupRef.current = popup;
 
+    const { definitions } = useVariables();
+    const definitionsRef = useRef(definitions);
+    definitionsRef.current = definitions;
+
     const prevCharRef = useRef('');
     const autocompleteEnabledRef = useRef(enableVariableAutocomplete);
     autocompleteEnabledRef.current = enableVariableAutocomplete;
@@ -274,7 +279,7 @@ const DocumentEditorWrapper = forwardRef<DocumentEditorHandle, Props>(
           const editor = containerRef.current?.documentEditor;
           if (editor) {
             const scopes = detectActiveScopes(editor);
-            const allItems = buildAutocompleteItems(scopes);
+            const allItems = buildAutocompleteItems(scopes, definitionsRef.current);
             const position = containerDivRef.current
               ? getCaretPosition(containerDivRef.current)
               : { top: 100, left: 100 };
