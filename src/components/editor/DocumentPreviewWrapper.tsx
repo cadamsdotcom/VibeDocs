@@ -4,10 +4,9 @@ import React, { useRef, useImperativeHandle, forwardRef } from 'react';
 import {
   DocumentEditorContainerComponent,
   Toolbar,
-  Ribbon,
 } from '@syncfusion/ej2-react-documenteditor';
 
-DocumentEditorContainerComponent.Inject(Toolbar, Ribbon);
+DocumentEditorContainerComponent.Inject(Toolbar);
 
 export interface DocumentPreviewHandle {
   open(sfdtContent: string): void;

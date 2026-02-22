@@ -319,10 +319,8 @@ const DocumentEditorWrapper = forwardRef<DocumentEditorHandle, Props>(
           height="100%"
           enableToolbar={true}
           toolbarMode={'Ribbon' as any}
-          ribbonLayout={'Classic' as any}
-          showPropertiesPane={true}
-          enableTrackChanges={true}
-          enableComment={true}
+          ribbonLayout={'Simplified' as any}
+          showPropertiesPane={false}
           enableAutoFocus={true}
           layoutType={'Pages' as any}
           contentChange={() => onContentChangeRef.current?.()}
