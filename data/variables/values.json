@@ -1,0 +1,24 @@
+{
+  "companyName": "Acme Corp",
+  "clientName": "Joe Example",
+  "items": [
+    {
+      "name": "n1",
+      "description": "d1",
+      "quantity": "q1",
+      "price": "$1"
+    },
+    {
+      "name": "n2",
+      "description": "d2",
+      "quantity": "q2",
+      "price": "$2"
+    },
+    {
+      "name": "n3",
+      "description": "d3",
+      "quantity": "q3",
+      "price": "$3"
+    }
+  ]
+}

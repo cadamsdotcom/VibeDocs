@@ -2,7 +2,9 @@
 
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useTemplates } from '@/lib/hooks/useTemplates';
+import { useAutosave } from '@/lib/hooks/useAutosave';
 import { TemplateList } from '@/components/TemplateList';
+import { SaveStatus } from '@/components/SaveStatus';
 import { VariableTreePanel } from '@/components/panels/VariableTreePanel';
 import { DynamicDocumentEditor } from '@/lib/syncfusion/dynamic-editor';
 import { DocumentEditorHandle } from '@/components/editor/DocumentEditorWrapper';
@@ -11,7 +13,6 @@ import { TemplateMetadata } from '@/lib/types/template';
 export default function TemplatesPage() {
   const { templates, isLoading, mutate } = useTemplates();
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateMetadata | null>(null);
-  const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const editorRef = useRef<DocumentEditorHandle>(null);
 
@@ -49,19 +50,16 @@ export default function TemplatesPage() {
 
   const handleSave = useCallback(async () => {
     if (!selectedTemplate || !editorRef.current) return;
-    setSaving(true);
-    try {
-      const sfdt = editorRef.current.serialize();
-      await fetch(`/api/templates/${selectedTemplate.id}/sfdt`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: sfdt,
-      });
-      setDirty(false);
-    } finally {
-      setSaving(false);
-    }
+    const sfdt = editorRef.current.serialize();
+    await fetch(`/api/templates/${selectedTemplate.id}/sfdt`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: sfdt,
+    });
+    setDirty(false);
   }, [selectedTemplate]);
+
+  const { saving, lastSaved } = useAutosave(dirty, handleSave, { enabled: !!selectedTemplate });
 
   const handleNewBlank = useCallback(async () => {
     if (!confirmUnsaved()) return;
@@ -208,13 +206,7 @@ export default function TemplatesPage() {
                 {selectedTemplate.name}
                 {dirty && <span className="text-orange-500 ml-1">*</span>}
               </span>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="px-4 py-1.5 text-xs bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0 ml-2"
-              >
-                {saving ? 'Saving...' : 'Save'}
-              </button>
+              <SaveStatus saving={saving} lastSaved={lastSaved} />
             </div>
             <div className="flex-1 overflow-hidden">
               <DynamicDocumentEditor ref={editorRef} height="100%" onContentChange={handleContentChange} enableVariableAutocomplete />

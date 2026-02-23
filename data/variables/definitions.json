@@ -27,5 +27,8 @@
   },
   "myVariable": {
     "type": "string"
+  },
+  "testVariable": {
+    "type": "string"
   }
 }

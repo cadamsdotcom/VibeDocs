@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useVariables } from '@/lib/hooks/useVariables';
+import { useAutosave } from '@/lib/hooks/useAutosave';
+import { SaveStatus } from '@/components/SaveStatus';
 import { VariableDef } from '@/lib/variables/definitions';
 
 interface VariableEntry {
@@ -25,11 +27,24 @@ function entriesToDefs(entries: VariableEntry[]): Record<string, VariableDef> {
 
 const VALID_NAME = /^[a-zA-Z_]\w*$/;
 
+function validateEntries(entries: VariableEntry[]): string | null {
+  for (const entry of entries) {
+    const name = entry.name.trim();
+    if (!name) return 'All variables must have a name.';
+    if (!VALID_NAME.test(name)) {
+      return `Invalid variable name: "${name}". Names must start with a letter or underscore and contain only letters, digits, and underscores.`;
+    }
+  }
+  const names = entries.map((e) => e.name.trim());
+  const dupes = names.filter((n, i) => names.indexOf(n) !== i);
+  if (dupes.length > 0) return `Duplicate variable name: "${dupes[0]}".`;
+  return null;
+}
+
 export default function VariablesPage() {
   const { definitions, isLoading, mutate } = useVariables();
   const [entries, setEntries] = useState<VariableEntry[]>([]);
   const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Sync from server when definitions load
@@ -70,47 +85,34 @@ export default function VariablesPage() {
     setDirty(true);
   }, []);
 
-  const handleSave = useCallback(async () => {
-    // Validate names
-    for (const entry of entries) {
-      const name = entry.name.trim();
-      if (!name) {
-        setError('All variables must have a name.');
-        return;
-      }
-      if (!VALID_NAME.test(name)) {
-        setError(`Invalid variable name: "${name}". Names must start with a letter or underscore and contain only letters, digits, and underscores.`);
-        return;
-      }
-    }
+  // Validate on every render to show inline errors and gate autosave
+  const validationError = validateEntries(entries);
+  const isValid = validationError === null;
 
-    // Check for duplicates
-    const names = entries.map((e) => e.name.trim());
-    const dupes = names.filter((n, i) => names.indexOf(n) !== i);
-    if (dupes.length > 0) {
-      setError(`Duplicate variable name: "${dupes[0]}".`);
+  // Show validation errors immediately when editing
+  useEffect(() => {
+    if (dirty) {
+      setError(validationError);
+    }
+  }, [dirty, validationError]);
+
+  const handleSave = useCallback(async () => {
+    const res = await fetch('/api/variables', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entriesToDefs(entries)),
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error || 'Failed to save.');
       return;
     }
-
+    await mutate();
+    setDirty(false);
     setError(null);
-    setSaving(true);
-    try {
-      const res = await fetch('/api/variables', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(entriesToDefs(entries)),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error || 'Failed to save.');
-        return;
-      }
-      await mutate();
-      setDirty(false);
-    } finally {
-      setSaving(false);
-    }
   }, [entries, mutate]);
+
+  const { saving, lastSaved } = useAutosave(dirty, handleSave, { enabled: isValid });
 
   if (isLoading) {
     return (
@@ -124,17 +126,8 @@ export default function VariablesPage() {
     <div className="h-full flex flex-col">
       {/* Header */}
       <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-gray-50 shrink-0">
-        <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold text-gray-800">Variable Definitions</h1>
-          {dirty && <span className="text-xs text-orange-500 font-medium">Unsaved changes</span>}
-        </div>
-        <button
-          onClick={handleSave}
-          disabled={saving || !dirty}
-          className="px-4 py-1.5 text-sm bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
-          {saving ? 'Saving...' : 'Save'}
-        </button>
+        <h1 className="text-lg font-semibold text-gray-800">Variable Definitions</h1>
+        <SaveStatus saving={saving} lastSaved={lastSaved} />
       </div>
 
       {/* Error banner */}

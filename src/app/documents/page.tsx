@@ -2,7 +2,9 @@
 
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useDocuments } from '@/lib/hooks/useDocuments';
+import { useAutosave } from '@/lib/hooks/useAutosave';
 import { DocumentList } from '@/components/DocumentList';
+import { SaveStatus } from '@/components/SaveStatus';
 import { DynamicDocumentEditor } from '@/lib/syncfusion/dynamic-editor';
 import { DocumentEditorHandle } from '@/components/editor/DocumentEditorWrapper';
 import { DocumentMetadata } from '@/lib/types/document';
@@ -10,7 +12,6 @@ import { DocumentMetadata } from '@/lib/types/document';
 export default function DocumentsPage() {
   const { documents, isLoading, mutate } = useDocuments();
   const [selectedDoc, setSelectedDoc] = useState<DocumentMetadata | null>(null);
-  const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const editorRef = useRef<DocumentEditorHandle>(null);
 
@@ -45,19 +46,16 @@ export default function DocumentsPage() {
 
   const handleSave = useCallback(async () => {
     if (!selectedDoc || !editorRef.current) return;
-    setSaving(true);
-    try {
-      const sfdt = editorRef.current.serialize();
-      await fetch(`/api/documents/${selectedDoc.id}/sfdt`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: sfdt,
-      });
-      setDirty(false);
-    } finally {
-      setSaving(false);
-    }
+    const sfdt = editorRef.current.serialize();
+    await fetch(`/api/documents/${selectedDoc.id}/sfdt`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: sfdt,
+    });
+    setDirty(false);
   }, [selectedDoc]);
+
+  const { saving, lastSaved } = useAutosave(dirty, handleSave, { enabled: !!selectedDoc });
 
   const handleDownload = useCallback(async () => {
     if (!editorRef.current || !selectedDoc) return;
@@ -116,19 +114,13 @@ export default function DocumentsPage() {
                 {selectedDoc.name}
                 {dirty && <span className="text-orange-500 ml-1">*</span>}
               </span>
-              <div className="flex gap-2 shrink-0 ml-2">
+              <div className="flex items-center gap-3 shrink-0 ml-2">
+                <SaveStatus saving={saving} lastSaved={lastSaved} />
                 <button
                   onClick={handleDownload}
                   className="px-4 py-1.5 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
                 >
                   Download DOCX
-                </button>
-                <button
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="px-4 py-1.5 text-xs bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {saving ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </div>
