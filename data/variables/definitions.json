@@ -5,9 +5,6 @@
   "clientName": {
     "type": "string"
   },
-  "date": {
-    "type": "string"
-  },
   "projectTitle": {
     "type": "string"
   },

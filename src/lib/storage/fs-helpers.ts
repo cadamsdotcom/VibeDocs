@@ -54,3 +54,16 @@ export function getDocumentsDir(): string {
 export function getVariablesDir(): string {
   return path.join(DATA_DIR, 'variables');
 }
+
+export function getSourcesDir(): string {
+  return path.join(DATA_DIR, 'sources');
+}
+
+export async function writeBuffer(filePath: string, data: Buffer): Promise<void> {
+  await ensureDir(path.dirname(filePath));
+  await fs.writeFile(filePath, data);
+}
+
+export async function readBuffer(filePath: string): Promise<Buffer> {
+  return fs.readFile(filePath);
+}

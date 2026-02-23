@@ -1,6 +1,6 @@
 export type VariableDef =
-  | { type: 'string' }
-  | { type: 'array'; properties: Record<string, VariableDef> };
+  | { type: 'string'; prompt?: string }
+  | { type: 'array'; properties: Record<string, VariableDef>; prompt?: string };
 
 export const DEFAULT_VARIABLE_DEFINITIONS: Record<string, VariableDef> = {
   companyName: { type: 'string' },

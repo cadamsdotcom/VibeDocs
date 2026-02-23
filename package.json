@@ -9,7 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "@syncfusion/ej2-react-documenteditor": "^32.2.5",
+    "mammoth": "^1.11.0",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",

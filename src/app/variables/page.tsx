@@ -182,10 +182,19 @@ function VariableRow({ entry, onChange, onDelete }: VariableRowProps) {
   };
 
   const setType = (newType: 'string' | 'array') => {
+    const currentPrompt = def.prompt;
     if (newType === 'array') {
-      onChange({ ...entry, def: { type: 'array', properties: { name: { type: 'string' } } } });
+      onChange({ ...entry, def: { type: 'array', properties: { name: { type: 'string' } }, ...(currentPrompt ? { prompt: currentPrompt } : {}) } });
     } else {
-      onChange({ ...entry, def: { type: 'string' } });
+      onChange({ ...entry, def: { type: 'string', ...(currentPrompt ? { prompt: currentPrompt } : {}) } });
+    }
+  };
+
+  const setPrompt = (prompt: string) => {
+    if (def.type === 'array') {
+      onChange({ ...entry, def: { ...def, prompt: prompt || undefined } });
+    } else {
+      onChange({ ...entry, def: { ...def, prompt: prompt || undefined } });
     }
   };
 
@@ -237,6 +246,15 @@ function VariableRow({ entry, onChange, onDelete }: VariableRowProps) {
           Delete
         </button>
       </div>
+
+      {/* AI extraction prompt */}
+      <textarea
+        value={def.prompt || ''}
+        onChange={(e) => setPrompt(e.target.value)}
+        placeholder="AI extraction prompt (e.g., 'Extract the company name from the source documents')"
+        rows={2}
+        className="mt-2 w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+      />
 
       {/* Array properties */}
       {isArray && (

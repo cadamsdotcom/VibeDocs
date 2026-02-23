@@ -17,6 +17,7 @@ export default function GeneratePage() {
   const [detectedVars, setDetectedVars] = useState<DetectedVariable[]>([]);
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [generating, setGenerating] = useState(false);
+  const [prefilling, setPrefilling] = useState(false);
 
   const resultPreviewRef = useRef<DocumentPreviewHandle>(null);
 
@@ -116,6 +117,35 @@ export default function GeneratePage() {
     }
   }, [selectedTemplate, templateSfdt, values]);
 
+  const handlePrefill = useCallback(async () => {
+    setPrefilling(true);
+    try {
+      const res = await fetch('/api/ai/extract', { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error || 'AI extraction failed');
+        return;
+      }
+      const extracted = await res.json();
+      // Merge non-empty results into current values (don't overwrite with empty strings)
+      setValues((prev) => {
+        const merged = { ...prev };
+        for (const [key, val] of Object.entries(extracted)) {
+          if (typeof val === 'string' && val !== '') {
+            merged[key] = val;
+          } else if (Array.isArray(val) && val.length > 0) {
+            merged[key] = val;
+          }
+        }
+        return merged;
+      });
+    } catch {
+      alert('AI extraction failed. Check your connection and API key.');
+    } finally {
+      setPrefilling(false);
+    }
+  }, []);
+
   return (
     <div className="flex h-full">
       {/* Left: Template list */}
@@ -141,7 +171,14 @@ export default function GeneratePage() {
           onChange={setValues}
         />
         {selectedTemplate && (
-          <div className="p-3 border-t border-gray-200">
+          <div className="p-3 border-t border-gray-200 space-y-2">
+            <button
+              onClick={handlePrefill}
+              disabled={prefilling}
+              className="w-full px-4 py-2 text-sm bg-emerald-500 text-white rounded hover:bg-emerald-600 disabled:opacity-50 transition-colors"
+            >
+              {prefilling ? 'Pre-filling...' : 'Pre-fill with AI'}
+            </button>
             <button
               onClick={handleGenerate}
               disabled={generating}

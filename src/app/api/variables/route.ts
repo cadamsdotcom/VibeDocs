@@ -25,6 +25,8 @@ function validateDefinitions(
 function validateDef(def: unknown): def is VariableDef {
   if (typeof def !== 'object' || def === null) return false;
   const d = def as Record<string, unknown>;
+  // Optional prompt field must be a string if present
+  if ('prompt' in d && d.prompt !== undefined && typeof d.prompt !== 'string') return false;
   if (d.type === 'string') return true;
   if (d.type === 'array') {
     if (typeof d.properties !== 'object' || d.properties === null || Array.isArray(d.properties)) {
